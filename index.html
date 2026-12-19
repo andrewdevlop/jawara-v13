@@ -469,7 +469,7 @@ body>header .brand{
 <img src="logo-jawara.png" alt="Logo JAWARA" class="login-logo"><div class="login-brand">JAWARA POS</div><div class="login-branch">JAWARA PAFESTA</div><div class="login-divider"></div>
 <h2>Login JAWARA POS</h2><p>Pilih jenis akun untuk masuk ke aplikasi.</p>
 <div id="rolePinSetup" class="panel" style="display:none;text-align:left;margin:12px 0;background:#fff8ed"><b>Pengaturan PIN Awal — Wajib dibuat sekali</b><p class="muted">Buat PIN berbeda untuk masing-masing akun. Simpan PIN secara aman. PIN tersimpan pada penyimpanan lokal perangkat POS ini.</p><div class="formgrid"><label>PIN Admin (minimal 4 angka)<input id="setupPinAdmin" type="password" inputmode="numeric" autocomplete="new-password"></label><label>PIN IT<input id="setupPinIT" type="password" inputmode="numeric" autocomplete="new-password"></label><label>PIN Supervisor<input id="setupPinSupervisor" type="password" inputmode="numeric" autocomplete="new-password"></label><label>PIN Manager<input id="setupPinManager" type="password" inputmode="numeric" autocomplete="new-password"></label></div><button type="button" id="saveRolePins" class="primary full">Simpan 4 PIN Terpisah</button><small id="rolePinSetupStatus" class="muted"></small></div><div class="login-modes"><button type="button" id="chooseAdmin" class="primary">Login Admin</button><button type="button" id="chooseEmployee" class="secondary">Login Karyawan</button></div>
-<div id="adminLoginFields"><label>Jenis Akses<select id="adminRoleSelect"><option value="Admin">Admin</option><option value="IT">IT</option><option value="Supervisor">Supervisor</option><option value="Manager">Manager</option></select></label><label>Username<input id="adminUsername" type="text" value="admin" autocomplete="username" autocapitalize="none"></label><label>PIN Akses<input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN akses"></label><small class="muted">Username mengikuti jenis akses yang dipilih: admin, it, supervisor, atau manager. Setiap akun memiliki PIN masing-masing. Hak akses penuh hanya untuk IT dan Manager.</small></div>
+<div id="adminLoginFields"><label>Jenis Akses<select id="adminRoleSelect" onchange="var u=document.getElementById('adminUsername');if(u)u.value=this.value.toLowerCase();"><option value="Admin">Admin</option><option value="IT">IT</option><option value="Supervisor">Supervisor</option><option value="Manager">Manager</option></select></label><label>Username<input id="adminUsername" type="text" value="admin" autocomplete="username" autocapitalize="none"></label><label>PIN Akses<input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN akses"></label><small class="muted">Username mengikuti jenis akses yang dipilih: admin, it, supervisor, atau manager. Setiap akun memiliki PIN masing-masing. Hak akses penuh hanya untuk IT dan Manager.</small></div>
 <div id="employeeLoginFields" style="display:none"><label>Nama Karyawan<select id="employeeLoginSelect"><option value="">Pilih nama karyawan</option></select></label><label>PIN Karyawan<input id="employeeLoginPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN karyawan"></label></div>
 <label>Shift<select id="loginShift"><option value="Shift 1 (08:00 - 17:00)">Shift 1 — 08:00 sampai 17:00</option><option value="Shift 2 (13:00 - 22:00)">Shift 2 — 13:00 sampai 22:00</option></select></label>
 <button id="loginSubmit" class="primary full">Masuk</button><div id="loginError" role="alert"></div><div class="login-footer">Ndre_Development_Program</div></div></div>
@@ -1476,7 +1476,7 @@ function saveEmployee(){
 function renderRolePinSetup(){const box=$('rolePinSetup');if(!box)return;const ready=['Admin','IT','Supervisor','Manager'].every(k=>String(db.rolePins?.[k]||'').length>=4);box.style.display=ready?'none':'block';$('adminLoginFields').style.display=ready&&loginMode==='admin'?'block':'none';$('chooseAdmin').disabled=!ready;if(!ready){$('loginError').textContent='Buat empat PIN berbeda terlebih dahulu untuk mengaktifkan login.';}}
 function saveRolePinSetup(){const keys=['Admin','IT','Supervisor','Manager'];const vals={Admin:$('setupPinAdmin').value.trim(),IT:$('setupPinIT').value.trim(),Supervisor:$('setupPinSupervisor').value.trim(),Manager:$('setupPinManager').value.trim()};if(keys.some(k=>!/^\d{4,}$/.test(vals[k]))){$('rolePinSetupStatus').textContent='Semua PIN wajib angka minimal 4 digit.';return;}if(new Set(keys.map(k=>vals[k])).size!==4){$('rolePinSetupStatus').textContent='Keempat PIN harus berbeda satu sama lain.';return;}db.rolePins=vals;save();$('rolePinSetupStatus').textContent='Empat PIN terpisah berhasil disimpan. Login sekarang dapat digunakan.';keys.forEach(k=>$('setupPin'+k).value='');renderRolePinSetup();$('adminRoleSelect').value='Admin';$('adminUsername').value='admin';}
 $('saveRolePins')?.addEventListener('click',saveRolePinSetup);
-function showStaffLogin(){const box=$('staffLogin');if(box){box.style.display='flex';box.scrollTop=0;}renderLoginChoices();renderRolePinSetup();if($('adminRoleSelect'))$('adminRoleSelect').value='Admin';$('adminUsername').value='admin';$('adminPin').value='';$('employeeLoginPin').value='';$('employeeLoginSelect').value='';$('loginShift').value='Shift 1 (08:00 - 17:00)';$('loginError').textContent='';setLoginMode('admin');}renderLoginChoices();renderRolePinSetup();if($('adminRoleSelect'))$('adminRoleSelect').value='Admin';$('adminUsername').value='admin';if($('adminRoleSelect'))$('adminRoleSelect').value='Admin';$('adminPin').value='';$('employeeLoginPin').value='';$('employeeLoginSelect').value='';$('loginShift').value='Shift 1 (08:00 - 17:00)';$('loginError').textContent='';setLoginMode('admin');}
+function showStaffLogin(){const box=$('staffLogin');if(box){box.style.display='flex';box.scrollTop=0;}renderLoginChoices();renderRolePinSetup();if($('adminRoleSelect'))$('adminRoleSelect').value='Admin';$('adminUsername').value='admin';if($('adminRoleSelect'))$('adminRoleSelect').value='Admin';$('adminPin').value='';$('employeeLoginPin').value='';$('employeeLoginSelect').value='';$('loginShift').value='Shift 1 (08:00 - 17:00)';$('loginError').textContent='';setLoginMode('admin');}
 function doStaffLogin(){
  const err=$('loginError');
  const fail=(msg,id)=>{err.textContent=msg;if(id)$(id)?.focus();return false;};
@@ -1485,13 +1485,12 @@ function doStaffLogin(){
   if(loginMode==='admin'){
    const accessRole=String($('adminRoleSelect')?.value||'Admin');
    const expectedUsername=accessRole.toLowerCase();
-   const usernameField=$('adminUsername');
-   if(usernameField)usernameField.value=expectedUsername;
-   const username=expectedUsername;
+   const username=String($('adminUsername')?.value||'').trim().toLowerCase();
    const pin=String($('adminPin')?.value||'').trim();
+   if(username!==expectedUsername){$('adminUsername').value=expectedUsername;return fail('Username otomatis disesuaikan menjadi '+expectedUsername+'. Klik Masuk kembali.','adminPin');}
    if(!pin)return fail('PIN wajib diisi.','adminPin');
    const fixedPins={Admin:'1234',IT:'1122',Supervisor:'2233',Manager:'3344'};
-   if(pin!==fixedPins[accessRole])return fail('PIN '+accessRole+' salah.','adminPin');
+   const expectedPin=String(db.rolePins?.[accessRole]||fixedPins[accessRole]||'');if(pin!==expectedPin)return fail('PIN '+accessRole+' salah.','adminPin');
    account={id:'ROLE-'+accessRole.toUpperCase(),name:expectedUsername,username:expectedUsername,role:accessRole,pin};
   }else{
    const id=$('employeeLoginSelect')?.value;
@@ -1517,7 +1516,8 @@ $('saveEmployee').type='button';$('saveEmployee').onclick=null;$('saveEmployee')
 
 $('saveStaff').onclick=()=>{employeeStatus('Shift ditentukan melalui pilihan SHIFT saat login.');};
 $('chooseAdmin').type='button';$('chooseEmployee').type='button';$('loginSubmit').type='button';
-const syncAccessUsername=()=>{const role=String($('adminRoleSelect')?.value||'Admin').trim();if($('adminUsername'))$('adminUsername').value=role.toLowerCase();};
+[$('chooseAdmin'),$('chooseEmployee'),$('loginSubmit')].forEach(b=>{b.disabled=false;b.removeAttribute('disabled');b.style.pointerEvents='auto';});
+const syncAccessUsername=()=>{const role=String($('adminRoleSelect')?.value||'Admin');$('adminUsername').value=role.toLowerCase();};
 $('adminRoleSelect')?.addEventListener('change',syncAccessUsername);
 $('adminRoleSelect')?.addEventListener('input',syncAccessUsername);
 if($('adminRoleSelect'))$('adminRoleSelect').onchange=syncAccessUsername;
@@ -1917,7 +1917,97 @@ $('cfdFullscreen').onclick=()=>{
 </script>
 
 
+<script>
+/* JAWARA POS V41.1 — deterministic login repair */
+(function(){
+ 'use strict';
+ const byId=id=>document.getElementById(id);
+ const staffDefaults=[
+  {id:'EMP-BILAL',name:'Bilal',pin:'1111',role:'Karyawan'},
+  {id:'EMP-ABIL',name:'Abil',pin:'2222',role:'Karyawan'},
+  {id:'EMP-DUDI',name:'Dudi',pin:'3333',role:'Karyawan'}
+ ];
+ let mode='admin';
+ function normalizeStaff(){
+  const existing=Array.isArray(db.employees)?db.employees:[];
+  const map=new Map();
+  existing.forEach((e,i)=>{
+   if(!e||!String(e.name||e.nama||'').trim())return;
+   const name=String(e.name||e.nama).trim();
+   const key=name.toLocaleLowerCase('id-ID');
+   if(!map.has(key))map.set(key,{...e,id:String(e.id||'EMP-MIG-'+i),name,role:String(e.role||e.jabatan||'Karyawan'),pin:String(e.pin??e.password??'')});
+  });
+  const admin={id:'EMP-ADMIN-DEFAULT',name:'Admin',role:'Admin',pin:'1234'};
+  map.set('admin',admin);
+  staffDefaults.forEach(seed=>map.set(seed.name.toLowerCase(),{...seed}));
+  db.employees=[...map.values()];
+  try{
+   localStorage.setItem('jawara_pos_employees_v1',JSON.stringify(db.employees));
+   localStorage.setItem('jawara_pos_v1',JSON.stringify(db));
+  }catch(err){console.error('JAWARA: gagal menyimpan daftar karyawan',err);}
+ }
+ function renderChoices(){
+  const select=byId('employeeLoginSelect'); if(!select)return;
+  const previous=select.value;
+  select.replaceChildren();
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Pilih nama karyawan';select.appendChild(placeholder);
+  db.employees.filter(e=>String(e.name).toLowerCase()!=='admin'&&!['admin','owner','pemilik'].includes(String(e.role).toLowerCase())).forEach(e=>{
+   const opt=document.createElement('option');opt.value=String(e.id);opt.textContent=e.name+' — '+(e.role||'Karyawan');select.appendChild(opt);
+  });
+  if([...select.options].some(o=>o.value===previous))select.value=previous;
+ }
+ function setMode(next){
+  mode=next==='employee'?'employee':'admin';
+  const admin=byId('adminLoginFields'),employee=byId('employeeLoginFields');
+  if(admin)admin.style.display=mode==='admin'?'block':'none';
+  if(employee)employee.style.display=mode==='employee'?'block':'none';
+  const a=byId('chooseAdmin'),e=byId('chooseEmployee');
+  if(a)a.className=mode==='admin'?'primary':'secondary';
+  if(e)e.className=mode==='employee'?'primary':'secondary';
+  const error=byId('loginError');if(error)error.textContent='';
+  setTimeout(()=>byId(mode==='admin'?'adminPin':'employeeLoginSelect')?.focus(),40);
+ }
+ function login(){
+  // Route the intercepted button to the application's primary login handler.
+  const roleSelect=byId('adminRoleSelect');
+  const usernameField=byId('adminUsername');
+  if(mode==='admin' && roleSelect && usernameField){
+   usernameField.value=String(roleSelect.value||'Admin').toLowerCase();
+  }
+  if(typeof setLoginMode==='function') setLoginMode(mode);
+  if(typeof doStaffLogin==='function') return doStaffLogin();
+  const error=byId('loginError');
+  if(error) error.textContent='Fungsi login utama tidak tersedia. Muat ulang aplikasi.';
+  return false;
+ }
+ function install(){
+  normalizeStaff();renderChoices();
+  const overlay=byId('staffLogin');if(overlay){overlay.style.display='block';overlay.style.position='fixed';overlay.style.inset='0';overlay.style.zIndex='2147483000';overlay.style.overflowY='auto';overlay.style.pointerEvents='auto';}
+  try{if(sessionStorage.getItem('jawara_branch_switch_login')==='1'){
+    sessionStorage.removeItem('jawara_branch_switch_login');
+    const err=byId('loginError');if(err)err.textContent='Cabang berhasil dipilih. Silakan login kembali.';
+  }}catch(e){}
+  const bind=(id,fn)=>{const el=byId(id);if(!el)return;el.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();fn();},true);};
+  bind('chooseAdmin',()=>setMode('admin'));
+  bind('chooseEmployee',()=>{renderChoices();setMode('employee');});
+  bind('loginSubmit',login);
+  const roleSelect=byId('adminRoleSelect');
+  if(roleSelect){
+   const syncUsername=()=>{const u=byId('adminUsername');if(u)u.value=String(roleSelect.value||'Admin').toLowerCase();};
+   roleSelect.addEventListener('change',syncUsername,true);
+   roleSelect.addEventListener('input',syncUsername,true);
+   syncUsername();
+  }
+  ['adminPin','employeeLoginPin','adminUsername'].forEach(id=>byId(id)?.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();login();}},true));
+  byId('employeeLoginSelect')?.addEventListener('change',()=>byId('employeeLoginPin')?.focus());
+  const logout=byId('logoutStaff');if(logout)logout.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();if(confirm('Keluar dari akun dan kembali ke login?')){const box=byId('staffLogin');if(box)box.style.display='block';byId('adminPin').value='';byId('employeeLoginPin').value='';setMode('admin');}},true);
+  setMode('admin');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+ window.JAWARA_LOGIN_REPAIR={renderChoices,setMode,login};
+})();
 
+</script>
 
 
 
