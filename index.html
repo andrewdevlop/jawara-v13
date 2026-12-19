@@ -1487,7 +1487,7 @@ function doStaffLogin(){
    const expectedUsername=accessRole.toLowerCase();
    const username=String($('adminUsername')?.value||'').trim().toLowerCase();
    const pin=String($('adminPin')?.value||'').trim();
-   if(username!==expectedUsername){$('adminUsername').value=expectedUsername;return fail('Username otomatis disesuaikan menjadi '+expectedUsername+'. Klik Masuk kembali.','adminPin');}
+   if(username!==expectedUsername){$('adminUsername').value=expectedUsername;}
    if(!pin)return fail('PIN wajib diisi.','adminPin');
    const fixedPins={Admin:'1234',IT:'1122',Supervisor:'2233',Manager:'3344'};
    const expectedPin=String(db.rolePins?.[accessRole]||fixedPins[accessRole]||'');if(pin!==expectedPin)return fail('PIN '+accessRole+' salah.','adminPin');
@@ -1512,6 +1512,19 @@ function doStaffLogin(){
   return true;
  }catch(ex){console.error('JAWARA login failure',ex);return fail('Login gagal: '+(ex.message||'kesalahan aplikasi')); }
 }
+
+// Public bridge used by the final login click controller; keeps the existing POS login functions.
+window.__JAWARA_LOGIN_API__={
+ login:function(){return doStaffLogin();},
+ setMode:function(mode){return setLoginMode(mode);},
+ renderEmployees:function(){return renderLoginChoices();},
+ syncUsername:function(){
+  const role=String($('adminRoleSelect')?.value||'Admin');
+  const field=$('adminUsername');
+  if(field)field.value=role.toLowerCase();
+ }
+};
+
 $('saveEmployee').type='button';$('saveEmployee').onclick=null;$('saveEmployee').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();saveEmployee();},true);$('cancelEmployee').type='button';$('cancelEmployee').onclick=()=>{resetEmployeeForm();employeeStatus('Formulir dibersihkan. Data karyawan yang sudah tersimpan tidak dihapus.');};
 
 $('saveStaff').onclick=()=>{employeeStatus('Shift ditentukan melalui pilihan SHIFT saat login.');};
@@ -3308,4 +3321,81 @@ renderHPP2();
  new MutationObserver(boot).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+<script id="jawara-login-final-click-controller">
+(function(){
+ 'use strict';
+ function el(id){return document.getElementById(id);}
+ function api(){return window.__JAWARA_LOGIN_API__||null;}
+ function makeClickable(id){
+  var node=el(id); if(!node)return;
+  node.disabled=false;
+  node.removeAttribute('disabled');
+  node.type='button';
+  node.style.setProperty('pointer-events','auto','important');
+  node.style.setProperty('touch-action','manipulation','important');
+  node.style.setProperty('position','relative','important');
+  node.style.setProperty('z-index','10001','important');
+ }
+ ['chooseAdmin','chooseEmployee','loginSubmit'].forEach(makeClickable);
+ ['adminRoleSelect','adminUsername','adminPin','loginShift'].forEach(function(id){
+  var node=el(id); if(!node)return;
+  node.style.setProperty('pointer-events','auto','important');
+  node.style.setProperty('touch-action','manipulation','important');
+  node.style.setProperty('position','relative','important');
+  node.style.setProperty('z-index','10001','important');
+ });
+ function sync(){
+  var a=api(),s=el('adminRoleSelect'),u=el('adminUsername');
+  if(s&&u){u.value=String(s.value||'Admin').toLowerCase();}
+  if(a&&a.syncUsername)a.syncUsername();
+ }
+ var lastAction=0;
+ function route(event){
+  var target=event.target&&event.target.closest?event.target.closest('#chooseAdmin,#chooseEmployee,#loginSubmit'):null;
+  if(!target)return;
+  event.preventDefault();
+  event.stopPropagation();
+  if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+  var now=Date.now();
+  if(now-lastAction<450)return;
+  lastAction=now;
+  var a=api();
+  if(!a){
+   var err=el('loginError');
+   if(err)err.textContent='Modul login belum siap. Muat ulang halaman POS.';
+   return;
+  }
+  if(target.id==='chooseAdmin'){
+   a.setMode('admin');
+   sync();
+  }else if(target.id==='chooseEmployee'){
+   a.renderEmployees();
+   a.setMode('employee');
+  }else{
+   // Synchronize username and submit through the application's original login function.
+   sync();
+   a.login();
+  }
+ }
+ document.addEventListener('click',route,true);
+ document.addEventListener('change',function(event){
+  if(event.target&&event.target.id==='adminRoleSelect')sync();
+ },true);
+ document.addEventListener('input',function(event){
+  if(event.target&&event.target.id==='adminRoleSelect')sync();
+ },true);
+ document.addEventListener('keydown',function(event){
+  if(event.key!=='Enter')return;
+  var id=event.target&&event.target.id;
+  if(!['adminPin','employeeLoginPin','adminUsername'].includes(id))return;
+  event.preventDefault();
+  var a=api();if(a){sync();a.login();}
+ },true);
+ if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',function(){makeClickable('chooseAdmin');makeClickable('chooseEmployee');makeClickable('loginSubmit');sync();});
+ }else{sync();}
+})();
+</script>
+
 </body></html>
