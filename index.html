@@ -1487,6 +1487,7 @@ function doStaffLogin(){
    const username=$('adminUsername').value.trim().toLowerCase();
    const pin=$('adminPin').value.trim();
    if(!username)return fail('Username wajib diisi.','adminUsername');
+   if(!pin)return fail('PIN wajib diisi.','adminPin');
    const savedPins=db.rolePins||{};
    if(!savedPins[accessRole]||String(savedPins[accessRole])!==pin)return fail('PIN '+accessRole+' salah. Setiap jabatan memiliki PIN tersendiri.','adminPin');
    account={id:'ROLE-'+accessRole.toUpperCase(),name:username,username,role:accessRole,pin};
@@ -1944,14 +1945,21 @@ $('cfdFullscreen').onclick=()=>{
   });
   if([...select.options].some(o=>o.value===previous))select.value=previous;
  }
+ function syncUsername(){
+  const role=String(byId('adminRoleSelect')?.value||'Admin').trim().toLowerCase();
+  const input=byId('adminUsername');
+  if(input)input.value=role;
+ }
  function setMode(next){
   mode=next==='employee'?'employee':'admin';
   const admin=byId('adminLoginFields'),employee=byId('employeeLoginFields');
   if(admin)admin.style.display=mode==='admin'?'block':'none';
   if(employee)employee.style.display=mode==='employee'?'block':'none';
   const a=byId('chooseAdmin'),e=byId('chooseEmployee');
-  if(a)a.className=mode==='admin'?'primary':'secondary';
-  if(e)e.className=mode==='employee'?'primary':'secondary';
+  if(a){a.disabled=false;a.removeAttribute('disabled');a.style.pointerEvents='auto';a.className=mode==='admin'?'primary':'secondary';}
+  if(e){e.disabled=false;e.removeAttribute('disabled');e.style.pointerEvents='auto';e.className=mode==='employee'?'primary':'secondary';}
+  if(mode==='admin')syncUsername();
+  const submit=byId('loginSubmit');if(submit){submit.disabled=false;submit.removeAttribute('disabled');submit.style.pointerEvents='auto';}
   const error=byId('loginError');if(error)error.textContent='';
   setTimeout(()=>byId(mode==='admin'?'adminPin':'employeeLoginSelect')?.focus(),40);
  }
@@ -1990,13 +1998,16 @@ $('cfdFullscreen').onclick=()=>{
     sessionStorage.removeItem('jawara_branch_switch_login');
     const err=byId('loginError');if(err)err.textContent='Cabang berhasil dipilih. Silakan login kembali.';
   }}catch(e){}
-  const bind=(id,fn)=>{const el=byId(id);if(!el)return;el.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();fn();},true);};
+  const bind=(id,fn)=>{const el=byId(id);if(!el)return;el.disabled=false;el.removeAttribute('disabled');el.style.pointerEvents='auto';el.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();fn();},true);};
   bind('chooseAdmin',()=>setMode('admin'));
   bind('chooseEmployee',()=>{renderChoices();setMode('employee');});
   bind('loginSubmit',login);
+  byId('adminRoleSelect')?.addEventListener('change',syncUsername,true);
+  byId('adminRoleSelect')?.addEventListener('input',syncUsername,true);
   ['adminPin','employeeLoginPin','adminUsername'].forEach(id=>byId(id)?.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();login();}},true));
   byId('employeeLoginSelect')?.addEventListener('change',()=>byId('employeeLoginPin')?.focus());
   const logout=byId('logoutStaff');if(logout)logout.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();if(confirm('Keluar dari akun dan kembali ke login?')){const box=byId('staffLogin');if(box)box.style.display='block';byId('adminPin').value='';byId('employeeLoginPin').value='';setMode('admin');}},true);
+  syncUsername();
   setMode('admin');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
