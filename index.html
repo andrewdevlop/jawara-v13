@@ -3251,13 +3251,21 @@ const tgl = new Date().toLocaleDateString("id-ID", {day:"numeric", month:"long",
 let full = document.body.innerText;
 let raw = full.slice(full.lastIndexOf("JAWARA POS CABANG"));
 let lines = raw.split("\n").map(s=>s.trim()).filter(s=>s && s!=="Bagikan ke WhatsApp" && !s.includes("JAWARA POS") && !s.includes("Transaksi") && !s.includes("Inventori") && !s.includes("Laporan"));
-let rows = lines.map(l=>{
-  let parts = l.split(/\s{2,}|\t/);
-  return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee"><span>${parts[0]||l}</span><b>${parts[1]||""}</b></div>`;
+let pairs=[];
+for(let i=0;i<lines.length;i++){
+  let l=lines[i];
+  let next=lines[i+1]||"";
+  if(/^Rp|^\d/.test(next)){ pairs.push([l,next]); i++; }
+  else if(/Rincian|Penutupan|Penjualan|Belanja|Kas|Total|Omzet|Shift|Inventori/i.test(l) && !/^Rp/.test(l)){ pairs.push(["##"+l,""]); }
+  else pairs.push([l,""]);
+}
+let rows = pairs.map(p=>{
+  if(p[0].startsWith("##")) return `<tr><td colspan="2" style="background:#f2f2f2;font-weight:bold;padding:8px;border:1px solid #ccc">${p[0].slice(2)}</td></tr>`;
+  return `<tr><td style="padding:7px 8px;border:1px solid #ddd">${p[0]}</td><td style="padding:7px 8px;border:1px solid #ddd;text-align:right;font-weight:bold;white-space:nowrap">${p[1]}</td></tr>`;
 }).join("");
 const div = document.createElement("div");
-div.innerHTML = `<div style="font-family:Arial;padding:24px;max-width:600px"><div style="text-align:center;border-bottom:3px double #000;padding-bottom:12px;margin-bottom:16px"><h2 style="margin:0;font-size:22px;letter-spacing:1px">JAWARA RESTAURANT & CAFE</h2><p style="margin:4px 0;font-size:12px;color:#555">Sop & Sate Jawara - Cabang JAWARA</p><h3 style="margin:8px 0 0;font-size:15px">LAPORAN PENJUALAN & KEUANGAN</h3><p style="margin:4px 0;font-size:12px">Periode: ${tgl} &nbsp;|&nbsp; Petugas / Shift: -</p></div><div>${rows}</div><div style="margin-top:18px;text-align:right;font-size:12px;color:#555">Dicetak: ${new Date().toLocaleString("id-ID")}</div><div style="margin-top:24px;display:flex;justify-content:space-between;text-align:center;font-size:12px"><div>Dibuat Oleh<br><br><br>________________</div><div>Diterima Oleh<br><br><br>________________</div></div></div>`;
-const opt = {margin:8, filename:"Laporan-JAWARA-"+tgl+".pdf", image:{type:"jpeg",quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}};
+div.innerHTML = `<div style="font-family:Arial;padding:10px 14px;margin:0;max-width:100%"><div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px"><h2 style="margin:0;font-size:18px">JAWARA RESTAURANT & CAFE</h2><h3 style="margin:6px 0 0;font-size:13px">LAPORAN PENJUALAN & KEUANGAN</h3><p style="margin:3px 0;font-size:11px">Periode: ${tgl}</p></div><table style="width:100%;border-collapse:collapse;font-size:12px"><tr><td style="padding:7px 8px;border:1px solid #000;font-weight:bold;background:#eee">KETERANGAN</td><td style="padding:7px 8px;border:1px solid #000;font-weight:bold;background:#eee;text-align:right">JUMLAH</td></tr>${rows}</table><div style="margin-top:12px;display:flex;justify-content:space-between;text-align:center;font-size:11px"><div>Dibuat Oleh<br><br><br>________________</div><div>Diterima Oleh<br><br><br>________________</div></div></div>`;
+const opt = {margin:0, filename:"Laporan-JAWARA-"+tgl+".pdf", image:{type:"jpeg",quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}};
 const blob = await html2pdf().set(opt).from(div).outputPdf("blob");
 const url = URL.createObjectURL(blob);
 const a = document.createElement("a"); a.href=url; a.download=opt.filename; a.click();
