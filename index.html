@@ -3246,17 +3246,16 @@ setTimeout(loadDataResto, 500);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 async function bagikanPDF(){
-  const ALAMAT_RESTO = localStorage.getItem("jawara_alamat") || "Jl. Raya Pafesta No.12 Jakarta";
-  const WA_RESTO = localStorage.getItem("jawara_wa") || "0858-8345-0442";
-  const LOGO_JAWARA = localStorage.getItem("jawara_logo") || "https://jawara-v13.vercel.app/logo.png";
-  const tgl = new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
-  let laporanText = document.body.innerText;
-  const idx = laporanText.indexOf("JAWARA POS CABANG");
-  if(idx > -1) laporanText = laporanText.slice(idx, idx+2500);
-  const htmlPDF = `<div style="font-family:Arial;color:#000;background:#fff;padding:28px;width:720px;min-height:1050px;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;border-bottom:3px solid #ff8a00;padding-bottom:14px"><div style="display:flex;gap:10px;align-items:center"><img src="${LOGO_JAWARA}" style="width:58px;height:58px;object-fit:contain" onerror="this.style.display='none'"><div><div style="font-size:28px;font-weight:900">JAWARA <span style="color:#ff8a00">PAFESTA</span></div><div style="font-size:11px;color:#666">LAPORAN PENJUALAN & KEUANGAN</div></div></div><div style="font-size:12px;text-align:right;line-height:1.8">📍 ${ALAMAT_RESTO}<br>💬 WA ${WA_RESTO}</div></div><div style="margin-top:14px"><div style="font-size:22px;font-weight:900">LAPORAN PENJUALAN & KEUANGAN</div><div style="font-size:13px;color:#666">Periode ${tgl}</div></div><div style="margin-top:16px;background:#fff3e0;border-radius:12px;padding:14px"><pre style="font-family:Arial;font-size:13px;white-space:pre-wrap;line-height:1.7;margin:0">${laporanText.replace(/</g,"&lt;")}</pre></div><div style="margin-top:auto;border-top:1px solid #ddd;padding-top:10px;text-align:center;font-size:11px;color:#999">powered by • Ndre_Development_Program</div></div>`;
-  const div = document.createElement("div"); div.innerHTML = htmlPDF; document.body.appendChild(div);
-  const opt = { margin:8, filename:"Laporan-JAWARA-"+tgl+".pdf", image:{type:"jpeg",quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"} };
-  try{ const blob = await html2pdf().set(opt).from(div).outputPdf("blob"); div.remove(); const file = new File([blob], "Laporan-JAWARA-"+tgl+".pdf", {type:"application/pdf"}); if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"Laporan JAWARA", text:"Laporan JAWARA PAFESTA - "+tgl}); return; } const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href=url; a.download=file.name; a.click(); alert("PDF udah ke-download beb! Tinggal attach ke WhatsApp ya!"); }catch(e){ div.remove(); alert("Gagal bikin PDF!"); }
+try{
+const tgl = new Date().toLocaleDateString("id-ID");
+let teks = document.body.innerText;
+const div = document.createElement("div");
+div.innerHTML = '<div style="font-family:Arial;padding:16px"><h2>LAPORAN JAWARA - '+tgl+'</h2><pre style="white-space:pre-wrap;font-family:Arial">'+teks+'</pre></div>';
+const opt = {margin:8, filename:"Laporan-JAWARA-"+tgl+".pdf", image:{type:"jpeg",quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}};
+const blob = await html2pdf().set(opt).from(div).outputPdf("blob");
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a"); a.href=url; a.download=opt.filename; a.click();
+} catch(e){ alert("Gagal bikin PDF! "+e.message); }
 }
 </script>
 <script>
