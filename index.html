@@ -867,6 +867,81 @@ function testPrinter(){
 
 
 
+<script id="jawara-login-delegated-recovery-v2">
+/* Recovery login handler: delegated capture ensures Android taps reach login controls
+   even if another module overwrites a button's onclick handler. */
+(function(){
+ 'use strict';
+ var mode='admin';
+ function byId(id){return document.getElementById(id);}
+ function showError(message){var el=byId('loginError');if(el){el.textContent=message;el.style.display='block';}else{alert(message);}}
+ function setMode(next){
+  mode=next==='employee'?'employee':'admin';
+  var admin=byId('adminLoginFields'),employee=byId('employeeLoginFields');
+  if(admin)admin.style.display=mode==='admin'?'block':'none';
+  if(employee)employee.style.display=mode==='employee'?'block':'none';
+  var a=byId('chooseAdmin'),e=byId('chooseEmployee');
+  if(a)a.className=mode==='admin'?'primary':'secondary';
+  if(e)e.className=mode==='employee'?'primary':'secondary';
+  showError('');
+  try{if(window.__JAWARA_LOGIN_API__)window.__JAWARA_LOGIN_API__.setMode(mode);}catch(_){ }
+ }
+ function fallbackLogin(){
+  try{
+   var data=(typeof db!=='undefined'&&db)||window.db||{};
+   if(mode==='admin'){
+    var role=String(byId('adminRoleSelect')?.value||'Admin');
+    var user=String(byId('adminUsername')?.value||'').trim().toLowerCase();
+    var pin=String(byId('adminPin')?.value||'').trim();
+    var expected=String(data.rolePins?.[role]||({Admin:'1234',IT:'1122',Supervisor:'2233',Manager:'3344'}[role]||''));
+    if(user!==role.toLowerCase()){if(byId('adminUsername'))byId('adminUsername').value=role.toLowerCase();}
+    if(!pin){showError('PIN wajib diisi.');return;}
+    if(pin!==expected){showError('PIN '+role+' salah.');return;}
+    var account={id:'ROLE-'+role.toUpperCase(),name:role.toLowerCase(),username:role.toLowerCase(),role:role};
+   }else{
+    var id=byId('employeeLoginSelect')?.value;
+    var epin=String(byId('employeeLoginPin')?.value||'').trim();
+    if(!id){showError('Pilih nama karyawan terlebih dahulu.');return;}
+    if(!epin){showError('PIN karyawan wajib diisi.');return;}
+    var employees=Array.isArray(data.employees)?data.employees:[];
+    var account=employees.find(function(x){return String(x.id)===String(id);});
+    if(!account){showError('Akun karyawan tidak ditemukan.');return;}
+    if(String(account.pin||'').trim()!==epin){showError('PIN karyawan tidak sesuai.');return;}
+   }
+   var shift=byId('loginShift')?.value||'Shift 1';
+   data.staff=Object.assign({},data.staff||{},{id:account.id,employeeId:account.id,name:account.name,username:account.username||String(account.name||'').toLowerCase(),role:account.role||'Karyawan',shift:shift,loginAt:new Date().toISOString()});
+   localStorage.setItem('jawara_pos_v1',JSON.stringify(data));
+   var screen=byId('staffLogin');if(screen)screen.style.display='none';
+   document.body.classList.remove('login-open');
+   showError('');
+   if(typeof window.staffRender==='function')window.staffRender();
+   if(typeof window.renderApp==='function')window.renderApp();
+  }catch(err){console.error('JAWARA fallback login',err);showError('Login gagal: '+(err&&err.message?err.message:'kesalahan aplikasi'));}
+ }
+ function submit(){
+  try{
+   var api=window.__JAWARA_LOGIN_API__;
+   if(api&&typeof api.login==='function'){api.login();return;}
+  }catch(err){console.error('JAWARA login API',err);}
+  fallbackLogin();
+ }
+ function clickHandler(event){
+  var target=event.target&&event.target.closest?event.target.closest('#chooseAdmin,#chooseEmployee,#loginSubmit'):null;
+  if(!target)return;
+  event.preventDefault();event.stopPropagation();
+  if(typeof event.stopImmediatePropagation==='function')event.stopImmediatePropagation();
+  if(target.id==='chooseAdmin')setMode('admin');
+  else if(target.id==='chooseEmployee')setMode('employee');
+  else submit();
+ }
+ document.addEventListener('click',clickHandler,true);
+ function harden(){
+  ['chooseAdmin','chooseEmployee','loginSubmit'].forEach(function(id){var el=byId(id);if(!el)return;el.disabled=false;el.removeAttribute('disabled');el.type='button';el.style.setProperty('pointer-events','auto','important');el.style.setProperty('position','relative','important');el.style.setProperty('z-index','2147483001','important');el.style.setProperty('touch-action','manipulation','important');});
+  var screen=byId('staffLogin');if(screen){screen.style.pointerEvents='auto';screen.style.zIndex='2147483000';}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',harden,{once:true});else harden();
+})();
+</script>
 </body></html>`);w.document.close();w.onload=()=>setTimeout(()=>w.print(),250);
 }
 async function loadReceiptLogoBase64(){
