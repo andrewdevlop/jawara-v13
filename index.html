@@ -1468,7 +1468,7 @@ function saveEmployee(){
   alert('Gagal menyimpan karyawan. '+(err?.message||'Periksa penyimpanan browser.'));
  }
 }
-function renderRolePinSetup(){const box=$('rolePinSetup');if(!box)return;const ready=['Admin','IT','Supervisor','Manager'].every(k=>String(db.rolePins?.[k]||'').length>=4);box.style.display=ready?'none':'block';$('adminLoginFields').style.display=ready&&loginMode==='admin'?'block':'none';$('chooseAdmin').disabled=!ready;if(!ready){$('loginError').textContent='Buat empat PIN berbeda terlebih dahulu untuk mengaktifkan login.';}}
+function renderRolePinSetup(){const box=$('rolePinSetup');if(box)box.style.display='none';const fields=$('adminLoginFields');if(fields)fields.style.display=loginMode==='admin'?'block':'none';const choose=$('chooseAdmin');if(choose){choose.disabled=false;choose.removeAttribute('disabled');}}
 function saveRolePinSetup(){const keys=['Admin','IT','Supervisor','Manager'];const vals={Admin:$('setupPinAdmin').value.trim(),IT:$('setupPinIT').value.trim(),Supervisor:$('setupPinSupervisor').value.trim(),Manager:$('setupPinManager').value.trim()};if(keys.some(k=>!/^\d{4,}$/.test(vals[k]))){$('rolePinSetupStatus').textContent='Semua PIN wajib angka minimal 4 digit.';return;}if(new Set(keys.map(k=>vals[k])).size!==4){$('rolePinSetupStatus').textContent='Keempat PIN harus berbeda satu sama lain.';return;}db.rolePins=vals;save();$('rolePinSetupStatus').textContent='Empat PIN terpisah berhasil disimpan. Login sekarang dapat digunakan.';keys.forEach(k=>$('setupPin'+k).value='');renderRolePinSetup();$('adminRoleSelect').value='Admin';$('adminUsername').value='admin';}
 $('saveRolePins')?.addEventListener('click',saveRolePinSetup);
 function showStaffLogin(){const box=$('staffLogin');if(box){box.style.display='flex';box.scrollTop=0;}renderLoginChoices();renderRolePinSetup();if($('adminRoleSelect'))$('adminRoleSelect').value='Admin';$('adminUsername').value='admin';if($('adminRoleSelect'))$('adminRoleSelect').value='Admin';$('adminPin').value='';$('employeeLoginPin').value='';$('employeeLoginSelect').value='';$('loginShift').value='Shift 1 (08:00 - 17:00)';$('loginError').textContent='';setLoginMode('admin');}
@@ -3161,75 +3161,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <script id="jawara-login-final-click-controller">
+/* Login controller stabil: gunakan handler tombol langsung yang dipasang aplikasi.
+   Tidak ada event-capture yang menghentikan click/touch Android. */
 (function(){
  'use strict';
- function el(id){return document.getElementById(id);}
- function api(){return window.__JAWARA_LOGIN_API__||null;}
- function makeClickable(id){
-  var node=el(id); if(!node)return;
-  node.disabled=false;
-  node.removeAttribute('disabled');
-  node.type='button';
-  node.style.setProperty('pointer-events','auto','important');
-  node.style.setProperty('touch-action','manipulation','important');
-  node.style.setProperty('position','relative','important');
-  node.style.setProperty('z-index','10001','important');
- }
- ['chooseAdmin','chooseEmployee','loginSubmit'].forEach(makeClickable);
- ['adminRoleSelect','adminUsername','adminPin','loginShift'].forEach(function(id){
-  var node=el(id); if(!node)return;
+ ['chooseAdmin','chooseEmployee','loginSubmit'].forEach(function(id){
+  var node=document.getElementById(id); if(!node)return;
+  node.disabled=false; node.removeAttribute('disabled'); node.type='button';
   node.style.setProperty('pointer-events','auto','important');
   node.style.setProperty('touch-action','manipulation','important');
   node.style.setProperty('position','relative','important');
   node.style.setProperty('z-index','10001','important');
  });
- function sync(){
-  var a=api(),s=el('adminRoleSelect'),u=el('adminUsername');
-  if(s&&u){u.value=String(s.value||'Admin').toLowerCase();}
-  if(a&&a.syncUsername)a.syncUsername();
- }
- var lastAction=0;
- function route(event){
-  var target=event.target&&event.target.closest?event.target.closest('#chooseAdmin,#chooseEmployee,#loginSubmit'):null;
-  if(!target)return;
-  var a=api();
-  // Jika bridge belum tersedia, jangan cegah handler login asli aplikasi.
-  if(!a)return;
-  event.preventDefault();
-  event.stopPropagation();
-  if(event.stopImmediatePropagation)event.stopImmediatePropagation();
-  var now=Date.now();
-  if(now-lastAction<450)return;
-  lastAction=now;
-  if(target.id==='chooseAdmin'){
-   a.setMode('admin');
-   sync();
-  }else if(target.id==='chooseEmployee'){
-   a.renderEmployees();
-   a.setMode('employee');
-  }else{
-   // Synchronize username and submit through the application's original login function.
-   sync();
-   a.login();
-  }
- }
- document.addEventListener('click',route,true);
- document.addEventListener('change',function(event){
-  if(event.target&&event.target.id==='adminRoleSelect')sync();
- },true);
- document.addEventListener('input',function(event){
-  if(event.target&&event.target.id==='adminRoleSelect')sync();
- },true);
- document.addEventListener('keydown',function(event){
-  if(event.key!=='Enter')return;
-  var id=event.target&&event.target.id;
-  if(!['adminPin','employeeLoginPin','adminUsername'].includes(id))return;
-  var a=api();if(!a)return;
-  event.preventDefault();sync();a.login();
- },true);
- if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',function(){makeClickable('chooseAdmin');makeClickable('chooseEmployee');makeClickable('loginSubmit');sync();});
- }else{sync();}
+ var role=document.getElementById('adminRoleSelect');
+ var username=document.getElementById('adminUsername');
+ if(role&&username){var sync=function(){username.value=String(role.value||'Admin').toLowerCase();};role.addEventListener('change',sync);sync();}
 })();
 </script>
 
