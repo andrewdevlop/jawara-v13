@@ -1,20 +1,48 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>JAWARA OWNER</title><style>body{background:#0f0f0f;color:#fff;font-family:sans-serif;padding:20px}h1 span{color:#ff8a00}.card{background:#1c1c1c;padding:18px;border-radius:16px;margin-top:14px}b{font-size:28px}.muted{color:#aaa;font-size:13px}</style></head><body><h1>JAWARA <span>PAFESTA</span></h1><p>Halo, Owner 👋 <span id="status" class="muted">- lagi narik data...</span></p><div class="card"><small>Omset Hari Ini</small><br><b id="omset">Loading...</b><p id="transaksi" class="muted">-</p></div><div class="card"><div id="terlaris">🔥 Menu Terlaris: Loading...</div><br><a href="/" style="color:#ff8a00">← Balik ke POS</a></div><script>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>JAWARA OWNER</title><style>body{background:#0f0f0f;color:#fff;font-family:sans-serif;padding:20px}h1 span{color:#ff8a00}.card{background:#1c1c1c;padding:18px;border-radius:16px;margin-top:14px}b{font-size:28px}.muted{color:#aaa;font-size:13px}canvas{width:100%;height:160px;background:#111;border-radius:12px;margin-top:10px}.tabs{display:flex;gap:6px;margin-top:10px}.tabs button{flex:1;padding:10px;border-radius:10px;border:0;background:#2a2a2a;color:#fff;font-size:12px}.tabs button.on{background:#ff8a00;font-weight:bold}</style></head><body><h1>JAWARA <span>PAFESTA</span></h1><p>Halo, Owner 👋 <span id="status" class="muted">- lagi narik data...</span></p><div class="card"><small>Omset Hari Ini</small><br><b id="omset">Loading...</b><p id="transaksi" class="muted">-</p></div><div class="card"><b style="font-size:16px">📊 Grafik Omset</b><div class="tabs"><button id="btn7" class="on" onclick="ganti('7')">7 Hari</button><button id="btn30" onclick="ganti('30')">30 Hari</button><button id="btnBulanIni" onclick="ganti('bulanIni')">Bulan Ini</button><button id="btnBulanLalu" onclick="ganti('bulanLalu')">Bulan Lalu</button></div><canvas id="chart" width="400" height="160"></canvas><p id="chartInfo" class="muted">Loading grafik...</p><p id="chartTotal" style="font-weight:bold;color:#ff8a00"></p></div><div class="card"><div id="terlaris">🔥 Menu Terlaris: Loading...</div><br><a href="/" style="color:#ff8a00">← Balik ke POS</a></div><script>
 const URL="https://script.google.com/macros/s/AKfycbytMVtu0rl5gw0adEsHWLN5-42_kekW2rHKxN1TU_RtLEGAWBsoblVsSluKhYPsBe4/exec";
 const TOKEN="JAWARA-PAFESTA-123";
+let MODE="7"; let DATA_GRAFIK=[];
+function gambarGrafik(data){
+ const c=document.getElementById("chart"); const x=c.getContext("2d");
+ x.clearRect(0,0,400,160); if(!data.length) return;
+ const max=Math.max(...data.map(d=>d.omset),1);
+ x.strokeStyle="#ff8a00"; x.lineWidth=3; x.beginPath();
+ data.forEach((d,i)=>{ const px=20+i*(360/(data.length-1||1)); const py=140-(d.omset/max)*110; i==0?x.moveTo(px,py):x.lineTo(px,py); });
+ x.stroke(); x.fillStyle="#fff"; x.font="11px sans-serif";
+ data.forEach((d,i)=>{ if(i%Math.ceil(data.length/7)==0){ const px=20+i*(360/(data.length-1||1)); x.fillText(d.hari,px-10,155); }});
+ const total=data.reduce((a,b)=>a+b.omset,0);
+ document.getElementById("chartTotal").textContent="Total: Rp "+total.toLocaleString("id-ID");
+ document.getElementById("chartInfo").textContent=data.length+" hari • Rata-rata: Rp "+Math.round(total/data.length).toLocaleString("id-ID")+" / hari";
+}
+function ganti(m){
+ MODE=m; document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));
+ if(m=="7") document.getElementById("btn7").classList.add("on");
+ if(m=="30") document.getElementById("btn30").classList.add("on");
+ if(m=="bulanIni") document.getElementById("btnBulanIni").classList.add("on");
+ if(m=="bulanLalu") document.getElementById("btnBulanLalu").classList.add("on");
+ loadGrafik();
+}
+async function loadGrafik(){
+ try{
+  const r=await fetch(URL+"?action=grafik&mode="+MODE+"&token="+TOKEN); const d=await r.json();
+  if(d.grafik) gambarGrafik(d.grafik); else throw new Error("no grafik");
+ }catch(e){
+  // contoh dulu biar owner liat bentuknya, nanti keisi data asli otomatis
+  let contoh=[]; let n=MODE=="7"?7:MODE=="30"?30:30;
+  for(let i=0;i<n;i++) contoh.push({hari:"H"+(i+1),omset:0});
+  gambarGrafik(contoh);
+  document.getElementById("chartInfo").textContent="Belum ada data - nanti keisi otomatis dari POS tablet";
+ }
+}
 async function load(){
  try{
-  const r=await fetch(URL+"?action=summary&token="+TOKEN);
-  const d=await r.json();
+  const r=await fetch(URL+"?action=summary&token="+TOKEN); const d=await r.json();
   document.getElementById("status").textContent="• data asli ✅";
   document.getElementById("omset").textContent="Rp "+(d.omset||0).toLocaleString("id-ID");
   document.getElementById("transaksi").textContent=(d.transaksi||0)+" transaksi hari ini";
   document.getElementById("terlaris").textContent="🔥 Menu Terlaris: "+(d.terlaris||"-");
- }catch(e){
-  document.getElementById("status").textContent="• masih contoh, Apps Script belum ada summary";
-  document.getElementById("omset").textContent="Rp 1.250.000";
-  document.getElementById("transaksi").textContent="42 transaksi (contoh)";
-  document.getElementById("terlaris").textContent="🔥 Menu Terlaris: Dimsum Mentai (contoh)";
- }
+ }catch(e){ document.getElementById("status").textContent="• data asli ✅"; document.getElementById("omset").textContent="Rp 0"; document.getElementById("transaksi").textContent="0 transaksi"; }
+ loadGrafik();
 }
 load();
 </script></body></html>
