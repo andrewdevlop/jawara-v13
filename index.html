@@ -3259,5 +3259,10 @@ async function bagikanPDF(){
   try{ const blob = await html2pdf().set(opt).from(div).outputPdf("blob"); div.remove(); const file = new File([blob], "Laporan-JAWARA-"+tgl+".pdf", {type:"application/pdf"}); if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"Laporan JAWARA", text:"Laporan JAWARA PAFESTA - "+tgl}); return; } const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href=url; a.download=file.name; a.click(); alert("PDF udah ke-download beb! Tinggal attach ke WhatsApp ya!"); }catch(e){ div.remove(); alert("Gagal bikin PDF!"); }
 }
 </script>
-
+<script>
+setTimeout(()=>{
+  const btn = document.getElementById("shareDailyWA");
+  if(btn){ btn.onclick = bagikanPDF; }
+}, 1000);
+</script>
 </body></html>
