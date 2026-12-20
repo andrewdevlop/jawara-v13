@@ -3247,14 +3247,22 @@ setTimeout(loadDataResto, 500);
 <script>
 async function bagikanPDF(){
 try{
-const tgl = new Date().toLocaleDateString("id-ID");
-let teks = document.body.innerText;
+const tgl = new Date().toLocaleDateString("id-ID", {day:"numeric", month:"long", year:"numeric"});
+let full = document.body.innerText;
+let raw = full.slice(full.lastIndexOf("JAWARA POS CABANG"));
+let lines = raw.split("\n").map(s=>s.trim()).filter(s=>s && s!=="Bagikan ke WhatsApp" && !s.includes("JAWARA POS") && !s.includes("Transaksi") && !s.includes("Inventori") && !s.includes("Laporan"));
+let rows = lines.map(l=>{
+  let parts = l.split(/\s{2,}|\t/);
+  return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee"><span>${parts[0]||l}</span><b>${parts[1]||""}</b></div>`;
+}).join("");
 const div = document.createElement("div");
-div.innerHTML = '<div style="font-family:Arial;padding:16px"><h2>LAPORAN JAWARA - '+tgl+'</h2><pre style="white-space:pre-wrap;font-family:Arial">'+teks+'</pre></div>';
+div.innerHTML = `<div style="font-family:Arial;padding:24px;max-width:600px"><div style="text-align:center;border-bottom:3px double #000;padding-bottom:12px;margin-bottom:16px"><h2 style="margin:0;font-size:22px;letter-spacing:1px">JAWARA RESTAURANT & CAFE</h2><p style="margin:4px 0;font-size:12px;color:#555">Sop & Sate Jawara - Cabang JAWARA</p><h3 style="margin:8px 0 0;font-size:15px">LAPORAN PENJUALAN & KEUANGAN</h3><p style="margin:4px 0;font-size:12px">Periode: ${tgl} &nbsp;|&nbsp; Petugas / Shift: -</p></div><div>${rows}</div><div style="margin-top:18px;text-align:right;font-size:12px;color:#555">Dicetak: ${new Date().toLocaleString("id-ID")}</div><div style="margin-top:24px;display:flex;justify-content:space-between;text-align:center;font-size:12px"><div>Dibuat Oleh<br><br><br>________________</div><div>Diterima Oleh<br><br><br>________________</div></div></div>`;
 const opt = {margin:8, filename:"Laporan-JAWARA-"+tgl+".pdf", image:{type:"jpeg",quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}};
 const blob = await html2pdf().set(opt).from(div).outputPdf("blob");
 const url = URL.createObjectURL(blob);
 const a = document.createElement("a"); a.href=url; a.download=opt.filename; a.click();
+const pesan = encodeURIComponent("Laporan JAWARA - "+tgl+"\nLihat PDF terlampir ya!");
+setTimeout(()=>{ window.open("https://wa.me/?text="+pesan, "_blank"); }, 800);
 } catch(e){ alert("Gagal bikin PDF! "+e.message); }
 }
 </script>
