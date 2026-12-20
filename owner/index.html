@@ -1,1 +1,20 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>JAWARA OWNER</title><style>body{background:#0f0f0f;color:#fff;font-family:sans-serif;padding:20px}h1 span{color:#ff8a00}.card{background:#1c1c1c;padding:18px;border-radius:16px;margin-top:14px}b{font-size:30px}</style></head><body><h1>JAWARA <span>PAFESTA</span></h1><p>Halo, Owner 👋</p><div class="card"><small>Omset Hari Ini</small><br><b>Rp 1.250.000</b><p style="color:#2ecc71">▲ +12% vs kemarin (contoh)</p></div><div class="card">🔥 Menu Terlaris: Dimsum Mentai<br>🧾 Transaksi: 42<br><br><a href="/" style="color:#ff8a00">← Balik ke POS</a></div></body></html>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>JAWARA OWNER</title><style>body{background:#0f0f0f;color:#fff;font-family:sans-serif;padding:20px}h1 span{color:#ff8a00}.card{background:#1c1c1c;padding:18px;border-radius:16px;margin-top:14px}b{font-size:28px}.muted{color:#aaa;font-size:13px}</style></head><body><h1>JAWARA <span>PAFESTA</span></h1><p>Halo, Owner 👋 <span id="status" class="muted">- lagi narik data...</span></p><div class="card"><small>Omset Hari Ini</small><br><b id="omset">Loading...</b><p id="transaksi" class="muted">-</p></div><div class="card"><div id="terlaris">🔥 Menu Terlaris: Loading...</div><br><a href="/" style="color:#ff8a00">← Balik ke POS</a></div><script>
+const URL="https://script.google.com/macros/s/AKfycbytMVtu0rl5gw0adEsHWLN5-42_kekW2rHKxN1TU_RtLEGAWBsoblVsSluKhYPsBe4/exec";
+const TOKEN="JAWARA-PAFESTA-123";
+async function load(){
+ try{
+  const r=await fetch(URL+"?action=summary&token="+TOKEN);
+  const d=await r.json();
+  document.getElementById("status").textContent="• data asli ✅";
+  document.getElementById("omset").textContent="Rp "+(d.omset||0).toLocaleString("id-ID");
+  document.getElementById("transaksi").textContent=(d.transaksi||0)+" transaksi hari ini";
+  document.getElementById("terlaris").textContent="🔥 Menu Terlaris: "+(d.terlaris||"-");
+ }catch(e){
+  document.getElementById("status").textContent="• masih contoh, Apps Script belum ada summary";
+  document.getElementById("omset").textContent="Rp 1.250.000";
+  document.getElementById("transaksi").textContent="42 transaksi (contoh)";
+  document.getElementById("terlaris").textContent="🔥 Menu Terlaris: Dimsum Mentai (contoh)";
+ }
+}
+load();
+</script></body></html>
