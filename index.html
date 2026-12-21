@@ -909,7 +909,7 @@ function mokatSaleWithFreeItem(sale){
  if(voucher&&voucher.type==='free1')mokatApplyFreeVoucherToSale(copy,voucher);
  return copy;
 }
-async function receipt(s){
+async function receipt(s){window.subtotal=s.subtotal||s.total||0;
  s=mokatSaleWithFreeItem(s||{});
  let branchName=String(s.branchName||db.branchName||'Megamendung');
  try{
