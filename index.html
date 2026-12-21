@@ -1523,9 +1523,9 @@ $('loginSubmit').onclick=e=>{e.preventDefault();doStaffLogin();};
 ['adminPin','employeeLoginPin','adminUsername'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doStaffLogin();}}));
 $('employeeLoginSelect').addEventListener('change',()=>$('employeeLoginPin').focus());
 syncAccessUsername();
-$('logoutStaff').onclick=()=>{if(confirm('Keluar dari akun dan kembali ke login?'))showStaffLogin();};
+$('logoutStaff').onclick=()=>{if(confirm('Keluar dari akun dan kembali ke login?')){db.staff={};try{localStorage.setItem('jawara_pos_v1',JSON.stringify(db));}catch(e){};showStaffLogin();}};
 const originalStaffRender=staffRender;staffRender=function(){originalStaffRender();if($('cashierBadge')){const username=String(db.staff.username||db.staff.name||'');const role=String(db.staff.role||'Karyawan');$('cashierBadge').textContent=username+' - '+role;}};
-renderEmployees();renderLoginChoices();staffRender();showStaffLogin();
+renderEmployees();renderLoginChoices();staffRender();if(db&&db.staff&&db.staff.name){$('staffLogin').style.display='none';document.body.classList.remove('login-open');}else{showStaffLogin();}
 
 /* JAWARA POS: Closing penjualan per shift + gabungan. Modul terisolasi agar fitur lama tetap utuh. */
 (function(){
