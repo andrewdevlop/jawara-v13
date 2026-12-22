@@ -3282,4 +3282,4 @@ setTimeout(()=>{
 
 
 </script>
-</body></html>
+<script>let _ly=0;document.addEventListener('touchstart',e=>{_ly=e.touches[0].clientY},{passive:true});document.addEventListener('touchmove',e=>{let y=e.touches[0].clientY;let dy=y-_ly;if(dy>0){let t=e.target;let el=t;while(el&&el!==document.body){if(el.scrollTop>0){return;}el=el.parentElement;}if(window.scrollY<=0){e.preventDefault();}}},{passive:false});</script></body></html>
